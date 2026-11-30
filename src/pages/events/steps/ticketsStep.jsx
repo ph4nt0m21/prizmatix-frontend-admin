@@ -6,6 +6,7 @@ import AnchoredActionMenu, {
 } from '../../../components/common/anchoredActionMenu/anchoredActionMenu';
 import styles from './ticketsStep.module.scss';
 import OptionalLabel from '../../../components/common/optionalLabel/optionalLabel';
+import { describeTicketFigures } from '../../../utils/eventUtil';
 
 /**
  * TicketsStep component - Sixth step of event creation
@@ -254,6 +255,15 @@ const TicketsStep = ({
             onChange={(e) => handleTicketRowChange(e, index)}
             placeholder="Quantity"
           />
+          {(() => {
+            const figures = describeTicketFigures(ticket);
+            return figures && (
+              <span className={styles.soldIndicator}>
+                {figures.primary}
+                {figures.detail && <span className={styles.soldDetail}>{figures.detail}</span>}
+              </span>
+            );
+          })()}
         </div>
         <div className={styles.ticketPrice} data-label="Price">
           <div className={styles.inputWithPrefix}>

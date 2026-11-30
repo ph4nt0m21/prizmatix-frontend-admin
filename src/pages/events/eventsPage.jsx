@@ -311,7 +311,7 @@ const EventsPage = () => {
             <div className={styles.tableHeader}>
               <div>Event</div>
               <div>Status</div>
-              <div>Sold</div>
+              <div>Issued</div>
               <div>Gross</div>
               <div></div>
             </div>

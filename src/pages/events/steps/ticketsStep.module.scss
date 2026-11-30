@@ -703,3 +703,16 @@ $donation-grid-columns:
     height: 44px;
   }
 }
+
+.soldIndicator {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.soldDetail {
+  display: block;
+  font-size: 11px;
+  color: #9ca3af;
+}
