@@ -10,8 +10,11 @@ import {
   describeTicketFigures,
   duplicateTicketNameMessage,
   hasDuplicateTicketName,
+  isQuantityBelowTaken,
+  quantityBelowTakenNote,
   SOLD_TICKET_DELETE_MESSAGE,
   SOLD_TICKET_LOCK_MESSAGE,
+  TICKET_FIGURE_FIELDS,
   uniqueCopyName,
 } from '../../../utils/eventUtil';
 
@@ -230,6 +233,7 @@ const TicketsStep = ({
     delete ticketToDuplicate.id;
     // The copy has sold nothing, so its full quantity must reach the API as remaining.
     ticketToDuplicate.soldCount = 0;
+    TICKET_FIGURE_FIELDS.forEach((field) => delete ticketToDuplicate[field]);
 
     const updatedTickets = [...tickets];
     updatedTickets.splice(index + 1, 0, ticketToDuplicate);
@@ -275,6 +279,11 @@ const TicketsStep = ({
             onChange={(e) => handleTicketRowChange(e, index)}
             placeholder="Quantity"
           />
+          {isQuantityBelowTaken(ticket) && (
+            <span className={styles.nameWarning} role="alert">
+              {quantityBelowTakenNote(ticket)}
+            </span>
+          )}
           {(() => {
             const figures = describeTicketFigures(ticket);
             return figures && (

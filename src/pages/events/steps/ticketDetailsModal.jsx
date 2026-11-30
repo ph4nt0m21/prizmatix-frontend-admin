@@ -4,6 +4,11 @@ import DatePicker from 'react-datepicker'; // IMPORTED
 import 'react-datepicker/dist/react-datepicker.css'; // IMPORTED
 import styles from './ticketDetailsModal.module.scss';
 import OptionalLabel from '../../../components/common/optionalLabel/optionalLabel';
+import {
+  isQuantityBelowTaken,
+  quantityBelowTakenNote,
+  SOLD_TICKET_LOCK_MESSAGE,
+} from '../../../utils/eventUtil';
 
 /**
  * Helper function to create a Date object from date and time strings.
@@ -93,6 +98,9 @@ const TicketDetailsModal = ({
    */
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
+    if ((name === 'name' || name === 'price') && localTicket.soldCount > 0) {
+      return; // locked once sales begin
+    }
     setLocalTicket(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
@@ -263,6 +271,8 @@ const TicketDetailsModal = ({
                     className={styles.formInput}
                     value={localTicket.name || ''}
                     onChange={handleInputChange}
+                    disabled={localTicket.soldCount > 0}
+                    title={localTicket.soldCount > 0 ? SOLD_TICKET_LOCK_MESSAGE : undefined}
                   />
                 </div>
                 
@@ -281,6 +291,8 @@ const TicketDetailsModal = ({
                       className={styles.formInput}
                       value={localTicket.price || ''}
                       onChange={handleInputChange}
+                      disabled={localTicket.soldCount > 0}
+                      title={localTicket.soldCount > 0 ? SOLD_TICKET_LOCK_MESSAGE : undefined}
                     />
                   </div>
                   {isDonation && (
@@ -319,6 +331,7 @@ const TicketDetailsModal = ({
                             type="number"
                             id="quantity"
                             name="quantity"
+                            min={localTicket.soldCount || 0}
                             className={styles.formInput}
                             value={localTicket.quantity === 'No Limit' ? '' : (localTicket.quantity || '')}
                             onChange={handleInputChange}
@@ -327,6 +340,11 @@ const TicketDetailsModal = ({
                           <div className={styles.noLimitText}>
                             No limit on the number of tickets
                           </div>
+                        )}
+                        {quantityType === 'limited' && isQuantityBelowTaken(localTicket) && (
+                          <p className={styles.fieldError} role="alert">
+                            {quantityBelowTakenNote(localTicket)}
+                          </p>
                         )}
                       </div>
                     </div>
