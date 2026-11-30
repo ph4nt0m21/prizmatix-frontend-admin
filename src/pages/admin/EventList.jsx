@@ -51,7 +51,8 @@ export default function EventList({ orgId, orgName, orgListPage, onBack }) {
                 status,
                 totalTicketsIssued: dashboardResponse.data?.totalTicketsIssued || 0,
                 totalTicketCapacity: dashboardResponse.data?.totalTicketCapacity || 0,
-                revenue: dashboardResponse.data?.revenue || 0,
+                // "Gross" column: ticket value after refunds, before fees (revenue is the organiser's net).
+                revenue: dashboardResponse.data?.grossTicketSales ?? dashboardResponse.data?.revenue ?? 0,
               };
             } catch (detailError) {
               console.error(`Failed to get details for event ${event.id}:`, detailError);
@@ -134,9 +135,9 @@ export default function EventList({ orgId, orgName, orgListPage, onBack }) {
   };
 
   const calculateGrossRevenue = (event) =>
-    (event.revenue || 0).toLocaleString("en-US", {
+    (event.revenue || 0).toLocaleString("en-NZ", {
       style: "currency",
-      currency: "USD",
+      currency: "NZD",
     });
 
   const formatEventDate = (event) => {
