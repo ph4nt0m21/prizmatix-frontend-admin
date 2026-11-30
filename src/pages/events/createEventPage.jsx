@@ -41,6 +41,8 @@ import {
   preparePublishEventDataForAPI,
   duplicateTicketNameMessage,
   findDuplicateTicketName,
+  findQuantityBelowTaken,
+  quantityBelowTakenMessage,
 } from "../../utils/eventUtil";
 
 /**
@@ -159,6 +161,10 @@ const CreateEventPage = () => {
 
   // Error state
   const [error, setError] = useState(null);
+  // A message belongs to the step it came from.
+  useEffect(() => {
+    setError(null);
+  }, [currentStep]);
 
   // Constants for file validations
   const supportedImageTypes = [".jpg", ".jpeg", ".png", ".webp"];
@@ -954,6 +960,12 @@ const validateDiscountCodes = () => {
               setIsLoading((prev) => ({ ...prev, saveEvent: false }));
               return;
             }
+            const quantityTooLow = findQuantityBelowTaken(eventData.tickets || []);
+            if (quantityTooLow) {
+              setError(quantityBelowTakenMessage(quantityTooLow));
+              setIsLoading((prev) => ({ ...prev, saveEvent: false }));
+              return;
+            }
             try {
               const ticketsData = prepareTicketsDataForAPI(
                 eventData.tickets,
@@ -1249,7 +1261,19 @@ const validateDiscountCodes = () => {
           toggleMobileSidebar={toggleMobileSidebar}
         />
         <div className={styles.mainContent}>
-          {successMessage && (
+          {error && (
+            <div className={styles.errorMessage} role="alert">
+              {error}
+              <button
+                className={styles.dismissButton}
+                onClick={() => setError(null)}
+                aria-label="Dismiss"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+          {successMessage && !error && (
             <div className={styles.successMessage}>
               {successMessage}
               <button

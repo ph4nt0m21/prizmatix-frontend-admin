@@ -328,6 +328,12 @@ $ticket-grid-columns:
     border-color: #d1d5db;
   }
 
+  &:disabled {
+    background-color: #f3f4f6;
+    color: #6b7280;
+    cursor: not-allowed;
+  }
+
   &:focus {
     outline: none;
     border-color: #7c3aed;
