@@ -16,9 +16,9 @@ const OrdersTable = ({ orders, onOrderSelect }) => {
   };
 
   const formatAmount = (amount) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('en-NZ', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'NZD',
     }).format(amount);
   };
 

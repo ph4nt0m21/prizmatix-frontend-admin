@@ -6,6 +6,14 @@ import AnchoredActionMenu, {
 } from '../../../components/common/anchoredActionMenu/anchoredActionMenu';
 import styles from './ticketsStep.module.scss';
 import OptionalLabel from '../../../components/common/optionalLabel/optionalLabel';
+import {
+  describeTicketFigures,
+  duplicateTicketNameMessage,
+  hasDuplicateTicketName,
+  SOLD_TICKET_DELETE_MESSAGE,
+  SOLD_TICKET_LOCK_MESSAGE,
+  uniqueCopyName,
+} from '../../../utils/eventUtil';
 
 /**
  * TicketsStep component - Sixth step of event creation
@@ -111,6 +119,7 @@ const TicketsStep = ({
    * @param {number} index Index of the ticket to delete
    */
   const handleDeleteTicket = async (index) => {
+    if (tickets[index]?.soldCount > 0) return; // sold ticket types can't be deleted
     const updatedTickets = [...tickets];
     updatedTickets.splice(index, 1);
 
@@ -217,7 +226,7 @@ const TicketsStep = ({
       setOpenMenuIndex(null);
       return;
     }
-    ticketToDuplicate.name = ticketToDuplicate.name ? `${ticketToDuplicate.name} (Copy)` : '';
+    ticketToDuplicate.name = uniqueCopyName(ticketToDuplicate.name, tickets);
     delete ticketToDuplicate.id;
     // The copy has sold nothing, so its full quantity must reach the API as remaining.
     ticketToDuplicate.soldCount = 0;
@@ -243,7 +252,19 @@ const TicketsStep = ({
             value={ticket.name || ''}
             onChange={(e) => handleTicketRowChange(e, index)}
             placeholder="Name"
+            disabled={ticket.soldCount > 0}
+            title={ticket.soldCount > 0 ? SOLD_TICKET_LOCK_MESSAGE : undefined}
           />
+          {hasDuplicateTicketName(tickets, index) && (
+            <span className={styles.nameWarning} role="alert">
+              {duplicateTicketNameMessage(String(ticket.name).trim())}
+            </span>
+          )}
+          {ticket.soldCount > 0 && (
+            <span className={styles.lockNote} title={SOLD_TICKET_LOCK_MESSAGE}>
+              Name and price locked: tickets sold
+            </span>
+          )}
         </div>
         <div className={styles.ticketCount} data-label="Quantity">
           <input
@@ -254,6 +275,15 @@ const TicketsStep = ({
             onChange={(e) => handleTicketRowChange(e, index)}
             placeholder="Quantity"
           />
+          {(() => {
+            const figures = describeTicketFigures(ticket);
+            return figures && (
+              <span className={styles.soldIndicator}>
+                {figures.primary}
+                {figures.detail && <span className={styles.soldDetail}>{figures.detail}</span>}
+              </span>
+            );
+          })()}
         </div>
         <div className={styles.ticketPrice} data-label="Price">
           <div className={styles.inputWithPrefix}>
@@ -267,6 +297,8 @@ const TicketsStep = ({
               value={ticket.price || ''}
               onChange={(e) => handleTicketRowChange(e, index)}
               placeholder="Price"
+              disabled={ticket.soldCount > 0}
+              title={ticket.soldCount > 0 ? SOLD_TICKET_LOCK_MESSAGE : undefined}
             />
           </div>
         </div>
@@ -342,9 +374,14 @@ const TicketsStep = ({
                   handleDeleteTicket(index);
                   setOpenMenuIndex(null);
                 }}
+                disabled={ticket.soldCount > 0}
+                title={ticket.soldCount > 0 ? SOLD_TICKET_DELETE_MESSAGE : undefined}
               >
                 Delete
               </button>
+              {ticket.soldCount > 0 && (
+                <p className={styles.menuNote}>{SOLD_TICKET_DELETE_MESSAGE}</p>
+              )}
             </AnchoredActionMenu>
           </div>
         </div>
@@ -367,6 +404,11 @@ const TicketsStep = ({
             onChange={(e) => handleTicketRowChange(e, index)}
             placeholder="Name"
           />
+          {hasDuplicateTicketName(tickets, index) && (
+            <span className={styles.nameWarning} role="alert">
+              {duplicateTicketNameMessage(String(ticket.name).trim())}
+            </span>
+          )}
         </div>
         <div className={styles.ticketPrice} data-label="Min amount">
           <div className={styles.inputWithPrefix}>
@@ -432,9 +474,14 @@ const TicketsStep = ({
                   handleDeleteTicket(index);
                   setOpenMenuIndex(null);
                 }}
+                disabled={ticket.soldCount > 0}
+                title={ticket.soldCount > 0 ? SOLD_TICKET_DELETE_MESSAGE : undefined}
               >
                 Delete
               </button>
+              {ticket.soldCount > 0 && (
+                <p className={styles.menuNote}>{SOLD_TICKET_DELETE_MESSAGE}</p>
+              )}
             </AnchoredActionMenu>
           </div>
         </div>

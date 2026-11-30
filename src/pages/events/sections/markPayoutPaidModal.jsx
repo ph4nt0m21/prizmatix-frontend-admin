@@ -6,7 +6,7 @@ import { RecordManualPayoutAPI } from '../../../services/allApis';
 import styles from './markPayoutPaidModal.module.scss';
 
 const formatCurrency = (amount = 0) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+  new Intl.NumberFormat('en-NZ', { style: 'currency', currency: 'NZD' }).format(amount);
 
 /** Super admin: record that the organiser has been paid outside the payout-request flow. */
 const MarkPayoutPaidModal = ({ isOpen, onClose, eventId, availablePayout, onRecorded }) => {

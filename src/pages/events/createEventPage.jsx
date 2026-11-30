@@ -39,6 +39,8 @@ import {
   prepareTicketsDataForAPI,
   prepareDiscountCodesDataForAPI,
   preparePublishEventDataForAPI,
+  duplicateTicketNameMessage,
+  findDuplicateTicketName,
 } from "../../utils/eventUtil";
 
 /**
@@ -946,6 +948,12 @@ const validateDiscountCodes = () => {
               return;
             }
           } else if (currentStep === 6) {
+            const duplicateName = findDuplicateTicketName(eventData.tickets || []);
+            if (duplicateName) {
+              setError(duplicateTicketNameMessage(duplicateName));
+              setIsLoading((prev) => ({ ...prev, saveEvent: false }));
+              return;
+            }
             try {
               const ticketsData = prepareTicketsDataForAPI(
                 eventData.tickets,
@@ -1025,7 +1033,8 @@ const validateDiscountCodes = () => {
       }
     } catch (error) {
       console.error("Error in handleNextStep:", error);
-      setError("An unexpected error occurred. Please try again.");
+      // Show the server's reason when there is one (e.g. a sold ticket type can't be deleted).
+      setError(error.response?.data?.message || "An unexpected error occurred. Please try again.");
     } finally {
       setIsLoading((prev) => ({ ...prev, saveEvent: false }));
     }
