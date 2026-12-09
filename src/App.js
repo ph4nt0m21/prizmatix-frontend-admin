@@ -24,6 +24,14 @@ import RevenuePage from "./pages/revenue/RevenuePage";
 import ReportsPage from "./pages/reports/ReportsPage";
 import RefundsPage from "./pages/refunds/RefundsPage";
 import ComplimentaryPage from "./pages/complimentary/ComplimentaryPage";
+import AudienceLayout from "./pages/audience/AudienceLayout";
+import OrganisationsPage from "./pages/audience/OrganisationsPage";
+import OrganisationAudiencePage from "./pages/audience/OrganisationAudiencePage";
+import ContactInvestigationPage from "./pages/audience/ContactInvestigationPage";
+import SyncFailuresPage from "./pages/audience/SyncFailuresPage";
+import CampaignMonitorPage from "./pages/audience/CampaignMonitorPage";
+import CampaignAnalyticsPage from "./pages/audience/CampaignAnalyticsPage";
+import AuditLogPage from "./pages/audience/AuditLogPage";
 
 // Import utilities and components
 import ProtectedRoute from "./security/protectedRoute";
@@ -89,6 +97,16 @@ const AppContent = () => {
               <Route path="complimentary" element={<ComplimentaryPage />} />
               <Route path="refunds" element={<RefundsPage />} />
               <Route path="reports" element={<ReportsPage />} />
+              <Route path="audience" element={<AudienceLayout />}>
+                <Route index element={<Navigate to="organisations" replace />} />
+                <Route path="organisations" element={<OrganisationsPage />} />
+                <Route path="organisations/:organizationId" element={<OrganisationAudiencePage />} />
+                <Route path="campaigns" element={<CampaignMonitorPage />} />
+                <Route path="campaigns/:campaignId" element={<CampaignAnalyticsPage />} />
+                <Route path="contact-lookup" element={<ContactInvestigationPage />} />
+                <Route path="sync-failures" element={<SyncFailuresPage />} />
+                <Route path="audit" element={<AuditLogPage />} />
+              </Route>
               <Route path="events" element={<EventsPage />} />
               <Route path="events/manage/:eventId/:section" element={<EventManagePage />} />
               <Route path="events/edit-page/:eventId/:step" element={<EventEditPage />} />
