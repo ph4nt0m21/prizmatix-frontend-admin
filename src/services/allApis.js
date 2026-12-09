@@ -391,3 +391,55 @@ export const DeleteFeeConfigAPI = async (organizationId) => {
 export const GetFeeConfigHistoryAPI = async (organizationId) => {
   return await apiClient.get("/admin/fee-config/history", { params: { organizationId } });
 };
+
+// =============== SUPER ADMIN – AUDIENCE & CAMPAIGN MONITORING ===============
+// Platform admin only (403 for organisers); the backend audits every call.
+// Read-only apart from retrying a failed audience sync: nothing here can send email,
+// resubscribe, unsuppress or edit an organiser's audience or analytics.
+
+/** Response: [{ organizationId, name, contacts, sendable, unsubscribed, suppressed, tags, segments, rules, campaignsSent, eligible }] */
+export const GetPlatformAudienceOrganizationsAPI = async () => {
+  return await apiClient.get("/admin/platform/audience/organizations");
+};
+
+/** Response: { organizationId, name, totals, byStatus, bySource, tags, segments, rules, imports, sync, eligibility } */
+export const GetPlatformAudienceOverviewAPI = async (organizationId) => {
+  return await apiClient.get("/admin/platform/audience/overview", { params: { organizationId } });
+};
+
+/** Restricted investigation: `reason` is required and recorded in the audit log. Response: ContactDetail, 404 if not found. */
+export const PlatformContactLookupAPI = async ({ organizationId, email, reason }) => {
+  return await apiClient.get("/admin/platform/audience/contact-lookup", {
+    params: { organizationId, email, reason },
+  });
+};
+
+/** Response: [{ id, orderRef, organizationId, attempts, lastError, lastAttemptAt }] */
+export const GetPlatformSyncFailuresAPI = async () => {
+  return await apiClient.get("/admin/platform/audience/sync-failures");
+};
+
+/** Re-runs the audience sync for one failed order. 204. */
+export const RetryPlatformSyncFailureAPI = async (failureId) => {
+  return await apiClient.post(`/admin/platform/audience/sync-failures/${failureId}/retry`);
+};
+
+/** params: { organizationId?, status?, search?, page, size }. Response: page of campaigns across organisations. */
+export const GetPlatformCampaignsAPI = async (params = {}) => {
+  return await apiClient.get("/admin/platform/campaigns", { params });
+};
+
+/** Same shape as the organiser analytics (snapshot, delivery, engagement, rates, timeline, links). */
+export const GetPlatformCampaignAnalyticsAPI = async (campaignId) => {
+  return await apiClient.get(`/admin/platform/campaigns/${campaignId}/analytics`);
+};
+
+/** Provider events with masked recipients. Response: page of { at, type, recipient, detail }. */
+export const GetPlatformCampaignEventsAPI = async (campaignId, page = 0) => {
+  return await apiClient.get(`/admin/platform/campaigns/${campaignId}/events`, { params: { page } });
+};
+
+/** params: { organizationId?, page }. Response: { content: [{ at, actor, actorType, action, detail }], ... } */
+export const GetPlatformAuditAPI = async (params = {}) => {
+  return await apiClient.get("/admin/platform/audit", { params });
+};
